@@ -219,6 +219,44 @@ async function runTests() {
     assert(false, `Category deletion tag consistency test failed: ${err.message}`);
   }
 
+  // ----------------------------------------------------
+  // TEST 9: Lead Capture for Books and Blog Articles
+  // ----------------------------------------------------
+  console.log("\n[TEST 9/9] Lead Capture for Books and Blog Articles (Saved & Accessible)...");
+  try {
+    // 1. Record a publication lead
+    const bookLead = await db.recordDownload({
+      book_id: null,
+      item_type: "book",
+      title: "Automated Test Guide to Research",
+      visitor_name: "Test Researcher",
+      visitor_email: "researcher@example.com",
+    });
+    assert(bookLead && bookLead.id && bookLead.visitor_name === "Test Researcher", `Captured and saved publication download lead (ID: ${bookLead.id})`);
+
+    // 2. Record an article lead
+    const blogLead = await db.recordDownload({
+      blog_id: null,
+      item_type: "blog",
+      title: "Automated Test Article Policy Insight",
+      visitor_name: "Dr. Lead Visitor",
+      visitor_email: "lead.visitor@university.edu",
+    });
+    assert(blogLead && blogLead.id && blogLead.item_type === "blog", `Captured and saved blog article download lead (ID: ${blogLead.id})`);
+
+    // 3. Query all download leads
+    const allDownloads = await db.getAllDownloads();
+    const foundBookLead = allDownloads.find((d) => d.id === bookLead.id);
+    const foundBlogLead = allDownloads.find((d) => d.id === blogLead.id);
+    assert(foundBookLead && foundBookLead.visitor_email === "researcher@example.com", `Retrieved book lead from saved records`);
+    assert(foundBlogLead && foundBlogLead.item_type === "blog" && foundBlogLead.visitor_name === "Dr. Lead Visitor", `Retrieved blog lead from saved records`);
+
+    // 4. Cleanup
+    await db.query("DELETE FROM public.book_downloads WHERE id IN ($1, $2)", [bookLead.id, blogLead.id]);
+  } catch (err) {
+    assert(false, `Lead capture test failed: ${err.message}`);
+  }
+
   // Summary
   console.log("\n====================================================");
   console.log(`TEST RESULTS: ${passed} passed, ${failed} failed.`);

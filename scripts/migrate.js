@@ -45,7 +45,7 @@ async function runMigration() {
   `);
   console.log("✓ Table 'public.categories' verified/created.");
 
-  // 4. Book Downloads (Lead Capture) Table
+  // 4. Book & Blog Downloads (Lead Capture) Table
   await db.query(`
     CREATE TABLE IF NOT EXISTS public.book_downloads (
       id SERIAL PRIMARY KEY,
@@ -54,8 +54,10 @@ async function runMigration() {
       visitor_name VARCHAR(150) NOT NULL,
       visitor_email VARCHAR(255) NOT NULL,
       created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    );
+    )
   `);
+  await db.query(`ALTER TABLE public.book_downloads ADD COLUMN IF NOT EXISTS blog_id INT REFERENCES public.blogs(id) ON DELETE SET NULL`);
+  await db.query(`ALTER TABLE public.book_downloads ADD COLUMN IF NOT EXISTS item_type VARCHAR(50) DEFAULT 'book'`);
   console.log("✓ Table 'public.book_downloads' verified/created.");
 
   // 5. Blogs Table

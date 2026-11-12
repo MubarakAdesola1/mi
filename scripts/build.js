@@ -41,7 +41,7 @@ async function build() {
   console.log("\n[4/4] Verifying application static pages...");
   const fs = require("fs");
   const path = require("path");
-  const files = ["index.html", "blog.html", "post.html", "books.html", "fish/index.html", "assets/css/custom.css", "assets/js/main.js"];
+  const files = ["index.html", "blog.html", "post.html", "books.html", "admin/index.html", "assets/css/custom.css", "assets/js/main.js"];
   for (const f of files) {
     const fullPath = path.join(__dirname, "..", f);
     if (!fs.existsSync(fullPath)) {

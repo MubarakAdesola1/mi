@@ -46,8 +46,13 @@ app.get(["/books", "/books.html"], (req, res) => {
   res.sendFile(path.join(__dirname, "blog.html"));
 });
 
+app.get(["/admin", "/admin/index.html"], (req, res) => {
+  res.sendFile(path.join(__dirname, "admin", "index.html"));
+});
+
+// Legacy /fish redirect to /admin
 app.get(["/fish", "/fish/index.html"], (req, res) => {
-  res.sendFile(path.join(__dirname, "fish", "index.html"));
+  res.redirect(301, "/admin");
 });
 
 // ==========================================
@@ -431,7 +436,7 @@ app.post("/api/blogs", auth.requireAuth, upload.single("cover_file"), async (req
       return res.status(400).json({ success: false, error: "Blog post content is required." });
     }
 
-    let finalCover = cover_url || "assets/img/maryam-avatar.jpg";
+    let finalCover = (cover_url && cover_url.trim() && !cover_url.includes("maryam-avatar.jpg")) ? cover_url.trim() : null;
     if (req.file) {
       const safeName = req.file.originalname.replace(/[^a-zA-Z0-9.-]/g, "_");
       const coverKey = `blogs/${Date.now()}-${safeName}`;
@@ -498,7 +503,7 @@ app.delete("/api/blogs/:id", auth.requireAuth, async (req, res) => {
   }
 });
 
-// 13. Downloads: Capture Name & Email before download (Public)
+// 13. Downloads: Capture Name & Email before book download (Public)
 app.post("/api/books/:id/capture-download", async (req, res) => {
   try {
     const { name, email } = req.body;
@@ -513,18 +518,20 @@ app.post("/api/books/:id/capture-download", async (req, res) => {
 
     const book = await db.getBookById(req.params.id);
     if (!book) {
-      return res.status(404).json({ success: false, error: "Book not found." });
+      return res.status(404).json({ success: false, error: "Publication not found." });
     }
 
     const record = await db.recordDownload({
       book_id: book.id,
-      book_title: book.title,
+      item_type: "book",
+      title: book.title,
       visitor_name: name.trim(),
       visitor_email: email.trim(),
     });
 
     realtime.broadcastEvent("NEW_DOWNLOAD_LEAD", {
       ...record,
+      item_type: "book",
       book_category: book.category,
     });
 
@@ -534,8 +541,94 @@ app.post("/api/books/:id/capture-download", async (req, res) => {
       record,
     });
   } catch (err) {
-    console.error("Error capturing download lead:", err);
+    console.error("Error capturing book download lead:", err);
     res.status(500).json({ success: false, error: "Failed to record download." });
+  }
+});
+
+// 14. Downloads: Capture Name & Email before blog download (Public)
+app.post("/api/blogs/:id/capture-download", async (req, res) => {
+  try {
+    const { name, email } = req.body;
+    if (!name || !name.trim() || !email || !email.trim()) {
+      return res.status(400).json({ success: false, error: "Name and email are required to download." });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      return res.status(400).json({ success: false, error: "Please provide a valid email address." });
+    }
+
+    const blog = await db.getBlogById(req.params.id);
+    if (!blog) {
+      return res.status(404).json({ success: false, error: "Article not found." });
+    }
+
+    const record = await db.recordDownload({
+      blog_id: blog.id,
+      item_type: "blog",
+      title: blog.title,
+      visitor_name: name.trim(),
+      visitor_email: email.trim(),
+    });
+
+    realtime.broadcastEvent("NEW_DOWNLOAD_LEAD", {
+      ...record,
+      item_type: "blog",
+      blog_category: blog.category,
+    });
+
+    res.json({
+      success: true,
+      download_url: `/api/blogs/${blog.id}/download`,
+      record,
+    });
+  } catch (err) {
+    console.error("Error capturing blog download lead:", err);
+    res.status(500).json({ success: false, error: "Failed to record download." });
+  }
+});
+
+// 15. Downloads: Stream compiled PDF for blog post
+app.get("/api/blogs/:id/download", async (req, res) => {
+  try {
+    const blog = await db.getBlogById(req.params.id);
+    if (!blog) return res.status(404).send("Article not found.");
+
+    const cleanContent = (blog.content || "")
+      .replace(/<h2[^>]*>(.*?)<\/h2>/gi, "\n\n$1\n" + "-".repeat(30) + "\n\n")
+      .replace(/<h3[^>]*>(.*?)<\/h3>/gi, "\n\n$1\n\n")
+      .replace(/<blockquote[^>]*>(.*?)<\/blockquote>/gi, '\n\n"$1"\n\n')
+      .replace(/<li[^>]*>(.*?)<\/li>/gi, "• $1\n")
+      .replace(/<\/p>/gi, "\n\n")
+      .replace(/<br\s*[\/]?>/gi, "\n")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/[ \t]+/g, " ")
+      .trim();
+
+    const fullDocText = `${blog.excerpt ? blog.excerpt + "\n\n" : ""}${cleanContent}`;
+
+    const { buffer } = await storage.generateBrandedPdf({
+      title: blog.title,
+      author: blog.author || "Maryam Irekeola, PhD",
+      category: blog.category || "General",
+      text: fullDocText,
+    });
+
+    const safeFilename = (blog.slug || blog.title.toLowerCase().replace(/[^a-z0-9]/g, "-")) + ".pdf";
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="${safeFilename}"`);
+    res.send(buffer);
+  } catch (err) {
+    console.error("Error generating blog PDF download:", err);
+    res.status(500).send("Error generating article download: " + err.message);
   }
 });
 
@@ -554,7 +647,7 @@ if (require.main === module) {
   const server = app.listen(PORT, () => {
     console.log(`Maryam Irekeola Portfolio Server running at http://localhost:${PORT}`);
     console.log(`- Dedicated Books page: http://localhost:${PORT}/books`);
-    console.log(`- Secret Admin route: http://localhost:${PORT}/fish`);
+    console.log(`- Admin Studio route: http://localhost:${PORT}/admin`);
     console.log(`- Health Check: http://localhost:${PORT}/api/health`);
   });
 

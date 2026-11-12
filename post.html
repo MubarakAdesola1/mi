@@ -213,7 +213,7 @@
     <!-- Loading State -->
     <div id="post-loading" class="max-w-4xl mx-auto px-4 sm:px-6 py-20 text-center">
       <div class="inline-block w-10 h-10 border-3 border-teal-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-      <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Loading publication from Neon Lakebase...</p>
+      <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Loading publication...</p>
     </div>
 
     <!-- Error / Not Found State -->
@@ -281,8 +281,13 @@
             </div>
           </div>
 
-          <!-- Top Quick Share Links -->
+          <!-- Top Quick Actions: Download & Share -->
           <div class="flex items-center gap-2 self-start sm:self-auto">
+            <button onclick="openArticleDownloadGate()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs transition" title="Download Article as PDF">
+              <i class="uil uil-file-download-alt text-sm"></i>
+              <span>Download PDF</span>
+            </button>
+            <span class="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5 hidden sm:inline-block"></span>
             <span class="text-xs text-slate-400 font-medium mr-1 hidden sm:inline">Share:</span>
             <a id="quick-share-wa" href="#" target="_blank" class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 flex items-center justify-center text-sm transition" title="Share via WhatsApp">
               <i class="uil uil-whatsapp"></i>
@@ -304,7 +309,7 @@
       <!-- Featured Cover Artwork (If available) -->
       <div id="article-cover-container" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 hidden">
         <div class="w-full h-72 sm:h-96 lg:h-[460px] rounded-3xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl relative">
-          <img id="article-cover-img" src="" alt="Article Featured Artwork" class="w-full h-full object-cover object-top" />
+          <img id="article-cover-img" alt="Article Featured Artwork" class="w-full h-full object-cover object-top" />
         </div>
       </div>
 
@@ -345,6 +350,9 @@
               <a id="btn-share-twitter" href="#" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 border border-slate-200 dark:border-slate-700 transition">
                 <i class="uil uil-twitter text-sm"></i> X (Twitter)
               </a>
+              <button onclick="openArticleDownloadGate()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 text-xs font-semibold hover:bg-teal-100 border border-teal-200/60 dark:border-teal-800/60 transition">
+                <i class="uil uil-file-download-alt text-sm"></i> Download PDF
+              </button>
               <button onclick="copyCurrentLink()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition">
                 <i class="uil uil-copy text-sm"></i> <span id="copy-btn-label">Copy Link</span>
               </button>
@@ -561,11 +569,25 @@
       // 4. Featured Cover Artwork
       const coverWrapper = document.getElementById('article-cover-container');
       const coverImg = document.getElementById('article-cover-img');
-      if (post.cover_url && !post.cover_url.includes('maryam-avatar.jpg')) {
-        coverImg.src = post.cover_url;
-        coverWrapper.classList.remove('hidden');
+      const cleanCover = post.cover_url && typeof post.cover_url === 'string' ? post.cover_url.trim() : '';
+      const hasValidCover = cleanCover !== '' && 
+                            cleanCover !== 'null' && 
+                            cleanCover !== 'undefined' && 
+                            !cleanCover.includes('maryam-avatar.jpg');
+
+      if (hasValidCover) {
+        coverWrapper.classList.add('hidden');
+        coverImg.onerror = function() {
+          coverWrapper.classList.add('hidden');
+          coverImg.removeAttribute('src');
+        };
+        coverImg.onload = function() {
+          coverWrapper.classList.remove('hidden');
+        };
+        coverImg.src = cleanCover;
       } else {
         coverWrapper.classList.add('hidden');
+        coverImg.removeAttribute('src');
       }
 
       // 5. Excerpt
@@ -624,19 +646,31 @@
           card.href = `/blog/${p.id}`;
           card.className = 'group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm hover:shadow-lg hover:border-teal-500/40 transition duration-300 flex flex-col justify-between';
 
-          const coverSrc = p.cover_url || 'assets/img/maryam-avatar.jpg';
           const cat = p.category || 'General';
+          const cleanCover = p.cover_url && typeof p.cover_url === 'string' ? p.cover_url.trim() : '';
+          const hasCover = cleanCover !== '' && cleanCover !== 'null' && cleanCover !== 'undefined' && !cleanCover.includes('maryam-avatar.jpg');
+
+          const coverMarkup = hasCover
+            ? `<div class="h-36 w-full rounded-2xl overflow-hidden mb-3.5 bg-slate-100 dark:bg-slate-800 relative group-hover:scale-[1.01] transition duration-300 border border-slate-100 dark:border-slate-800">
+                 <img src="${escapeHtml(cleanCover)}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover object-top" onerror="this.parentElement.style.display='none'" />
+                 <div class="absolute bottom-2 left-2">
+                   <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-600/90 text-white backdrop-blur-xs">
+                     ${escapeHtml(cat)}
+                   </span>
+                 </div>
+               </div>`
+            : `<div class="h-20 w-full rounded-2xl mb-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between px-4 group-hover:border-teal-500/40 transition duration-300">
+                 <span class="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center text-xs font-bold">
+                   <i class="uil uil-file-alt"></i>
+                 </span>
+                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-600/90 text-white">
+                   ${escapeHtml(cat)}
+                 </span>
+               </div>`;
 
           card.innerHTML = `
             <div>
-              <div class="h-36 w-full rounded-2xl overflow-hidden mb-3.5 bg-slate-100 dark:bg-slate-800 relative group-hover:scale-[1.01] transition duration-300 border border-slate-100 dark:border-slate-800">
-                <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover object-top" onerror="this.src='assets/img/maryam-avatar.jpg'" />
-                <div class="absolute bottom-2 left-2">
-                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-600/90 text-white backdrop-blur-xs">
-                    ${escapeHtml(cat)}
-                  </span>
-                </div>
-              </div>
+              ${coverMarkup}
               <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition line-clamp-2 mb-1.5 leading-snug">
                 ${escapeHtml(p.title)}
               </h3>
@@ -666,9 +700,145 @@
         .replace(/'/g, '&#39;');
     }
 
+    // Lead Capture Download Gate Modal for Blog Posts
+    const postGateModal = document.getElementById('post-gate-modal');
+    const postGateForm = document.getElementById('post-gate-form');
+    const postGateNameInput = document.getElementById('post-gate-name');
+    const postGateEmailInput = document.getElementById('post-gate-email');
+    const postGateSubmitBtn = document.getElementById('post-gate-submit-btn');
+    const postGateSuccess = document.getElementById('post-gate-success');
+    const postGateTitle = document.getElementById('post-gate-title');
+
+    function openArticleDownloadGate() {
+      if (!currentPost) return;
+      postGateTitle.textContent = currentPost.title || 'Article Document';
+      postGateSuccess.classList.add('hidden');
+      postGateForm.classList.remove('hidden');
+      postGateModal.classList.remove('hidden');
+      setTimeout(() => postGateNameInput?.focus(), 100);
+    }
+
+    function closeArticleDownloadGate() {
+      postGateModal.classList.add('hidden');
+    }
+
+    postGateModal?.addEventListener('click', (e) => {
+      if (e.target === postGateModal) closeArticleDownloadGate();
+    });
+
+    postGateForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentPost) return;
+
+      const name = postGateNameInput.value.trim();
+      const email = postGateEmailInput.value.trim();
+      if (!name || !email) return;
+
+      postGateSubmitBtn.disabled = true;
+      postGateSubmitBtn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> <span>Preparing PDF Document...</span>`;
+
+      try {
+        const res = await fetch(`/api/blogs/${currentPost.id}/capture-download`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email }),
+        });
+        const data = await res.json();
+        if (data.success && data.download_url) {
+          postGateForm.classList.add('hidden');
+          postGateSuccess.classList.remove('hidden');
+
+          // Trigger download
+          const a = document.createElement('a');
+          a.href = data.download_url;
+          a.download = '';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          setTimeout(() => {
+            closeArticleDownloadGate();
+            postGateForm.reset();
+            postGateSubmitBtn.disabled = false;
+            postGateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
+          }, 1800);
+        } else {
+          alert(data.error || 'Failed to process download.');
+          postGateSubmitBtn.disabled = false;
+          postGateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
+        }
+      } catch (err) {
+        alert('Network error connecting to server.');
+        postGateSubmitBtn.disabled = false;
+        postGateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeArticleDownloadGate();
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
       loadArticle();
     });
+  </script>
+
+  <!-- ========================================================================
+       Lead Capture Gate Modal (Download Article PDF)
+       ======================================================================== -->
+  <div id="post-gate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8">
+      
+      <button onclick="closeArticleDownloadGate()" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Close">
+        <i class="uil uil-times text-lg"></i>
+      </button>
+
+      <div class="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center text-2xl mb-4">
+        <i class="uil uil-file-download-alt"></i>
+      </div>
+
+      <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-1.5">Download Article PDF</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+        Please confirm your details to download an executive formatted PDF of:
+      </p>
+      <div id="post-gate-title" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-teal-600 dark:text-teal-400 mb-5 line-clamp-2">
+        Article Title
+      </div>
+
+      <form id="post-gate-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Your Full Name</label>
+          <div class="relative">
+            <i class="uil uil-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="post-gate-name" type="text" required placeholder="e.g. Dr. Jane Doe" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Your Email Address</label>
+          <div class="relative">
+            <i class="uil uil-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="post-gate-email" type="email" required placeholder="jane.doe@university.edu" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <span class="block text-[11px] text-slate-400 mt-1">We will log your request and provide immediate access.</span>
+        </div>
+
+        <button type="submit" id="post-gate-submit-btn" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs tracking-wide shadow-md transition flex items-center justify-center gap-2">
+          <i class="uil uil-download-alt"></i>
+          <span>Confirm &amp; Download PDF</span>
+        </button>
+      </form>
+
+      <div id="post-gate-success" class="hidden text-center py-6">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3 text-xl">
+          <i class="uil uil-check"></i>
+        </div>
+        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Download Starting!</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Thank you for registering. Your document is downloading now.</p>
+      </div>
+
+    </div>
+  </div>
   </script>
 </body>
 </html>

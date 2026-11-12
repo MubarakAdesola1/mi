@@ -239,7 +239,7 @@ async function createBlog({ title, slug, author, category, excerpt, content, cov
       cleanCat,
       autoExcerpt,
       content || "",
-      cover_url || "assets/img/maryam-avatar.jpg",
+      cover_url && cover_url.trim() && !cover_url.includes("maryam-avatar.jpg") ? cover_url.trim() : null,
       readTimeStr,
       published !== undefined ? published : true,
     ]
@@ -273,21 +273,34 @@ async function deleteBlog(id) {
   return res.rows[0] || null;
 }
 
-async function recordDownload({ book_id, book_title, visitor_name, visitor_email }) {
+async function recordDownload({ book_id, blog_id, item_type, title, book_title, visitor_name, visitor_email }) {
+  const cleanType = item_type === "blog" ? "blog" : "book";
+  const finalTitle = (title || book_title || "Untitled Document").trim();
   const res = await query(
-    `INSERT INTO public.book_downloads (book_id, book_title, visitor_name, visitor_email, created_at)
-     VALUES ($1, $2, $3, $4, NOW())
+    `INSERT INTO public.book_downloads (book_id, blog_id, item_type, book_title, visitor_name, visitor_email, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, NOW())
      RETURNING *`,
-    [book_id || null, book_title, visitor_name.trim(), visitor_email.trim().toLowerCase()]
+    [
+      cleanType === "book" ? (book_id ? parseInt(book_id, 10) : null) : null,
+      cleanType === "blog" ? (blog_id ? parseInt(blog_id, 10) : null) : null,
+      cleanType,
+      finalTitle,
+      visitor_name.trim(),
+      visitor_email.trim().toLowerCase(),
+    ]
   );
   return res.rows[0];
 }
 
 async function getAllDownloads() {
   const res = await query(`
-    SELECT d.*, b.category as book_category
+    SELECT d.*, 
+           b.category as book_category,
+           bl.category as blog_category,
+           COALESCE(d.item_type, 'book') as item_type
     FROM public.book_downloads d
     LEFT JOIN public.books b ON d.book_id = b.id
+    LEFT JOIN public.blogs bl ON d.blog_id = bl.id
     ORDER BY d.created_at DESC
   `);
   return res.rows;
