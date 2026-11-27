@@ -3,6 +3,10 @@
 <head>
   <base href="/" />
   <meta charset="UTF-8" />
+  <script src="/assets/js/helpers.js"></script>
+  <script src="/assets/js/accessibility.js"></script>
+  <script src="/assets/js/site-header.js" defer></script>
+  <script src="/assets/js/downloads.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="page-title">Article — Maryam Irekeola, PhD</title>
   <meta name="description" id="page-meta-desc" content="Academic articles, analytical essays, and publications by Maryam Irekeola, PhD." />
@@ -141,74 +145,12 @@
   <!-- ========================================================================
        1. Navigation Bar (Always Visible)
        ======================================================================== -->
-  <header class="nav-fixed bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      
-      <!-- Brand Avatar & Back Home -->
-      <a href="/" class="flex items-center gap-3 group" aria-label="Maryam Irekeola — Home">
-        <img src="assets/img/maryam-avatar.jpg" alt="Maryam Irekeola" class="w-12 h-12 rounded-full object-cover object-top border-2 border-teal-500 shadow-sm group-hover:scale-105 transition duration-300" />
-        <div class="hidden sm:block">
-          <div class="font-display font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition leading-tight">Maryam Irekeola</div>
-          <div class="text-xs text-teal-600 dark:text-teal-400 font-medium">PhD Researcher &amp; Author</div>
-        </div>
-      </a>
-
-      <!-- Desktop Navigation Links -->
-      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
-        <a href="/#about" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">About</a>
-        <a href="/#insightspace" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
-          <span class="inline-block w-2 h-2 rounded-full bg-purple-500"></span>
-          InsightSpace.Co
-        </a>
-        <a href="/#research" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">Research &amp; Papers</a>
-        <a href="/#speaking" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">Speaking</a>
-        
-        <!-- Active Blog & Publications Tab -->
-        <a href="/blog" class="px-3.5 py-2 text-sm font-semibold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/30 rounded-lg transition flex items-center gap-1.5 border border-teal-200/60 dark:border-teal-800/60">
-          <i class="uil uil-newspaper"></i>
-          <span>Blog &amp; Library</span>
-        </a>
-
-        <a href="/#contact" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">Contact</a>
-      </nav>
-
-      <!-- Right Controls -->
-      <div class="flex items-center space-x-2.5">
-        <!-- Live Realtime Badge -->
-        <div id="realtime-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 text-xs font-medium border border-teal-200 dark:border-teal-800/80">
-          <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
-          <span class="text-[11px]">Live Sync</span>
-        </div>
-
-        <!-- Dark/Light Mode Switcher -->
-        <button id="theme-toggle" class="p-2.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Toggle theme">
-          <i class="uil uil-moon text-lg dark:hidden"></i>
-          <i class="uil uil-sun text-lg hidden dark:block text-amber-400"></i>
-        </button>
-
-        <!-- Mobile Menu Toggle Button -->
-        <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Open menu">
-          <i class="uil uil-bars text-xl"></i>
-        </button>
-      </div>
-
-    </div>
-
-    <!-- Mobile Drawer -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 pt-2 pb-6 space-y-1">
-      <a href="/#about" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">About</a>
-      <a href="/#insightspace" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">InsightSpace.Co</a>
-      <a href="/#research" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">Research &amp; Papers</a>
-      <a href="/#speaking" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">Speaking</a>
-      <a href="/blog" class="block py-2 text-sm font-semibold text-teal-600 dark:text-teal-400">Blog &amp; Library</a>
-      <a href="/#contact" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">Contact</a>
-    </div>
-  </header>
+  <!-- SITE_HEADER -->
 
   <!-- ========================================================================
        2. Dedicated Article Main Page
        ======================================================================== -->
-  <main class="flex-grow">
+  <main class="site-page-main flex-grow">
     
     <!-- Loading State -->
     <div id="post-loading" class="max-w-4xl mx-auto px-4 sm:px-6 py-20 text-center">
@@ -434,29 +376,69 @@
     <span id="toast-msg">Link copied to clipboard!</span>
   </div>
 
+
+
+  <!-- ========================================================================
+       Lead Capture Gate Modal (Download Article PDF)
+       ======================================================================== -->
+  <div id="post-gate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8">
+
+      <button onclick="closeArticleDownloadGate()" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Close">
+        <i class="uil uil-times text-lg"></i>
+      </button>
+
+      <div class="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center text-2xl mb-4">
+        <i class="uil uil-file-download-alt"></i>
+      </div>
+
+      <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-1.5">Download Article PDF</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+        Please confirm your details to download a PDF of:
+      </p>
+      <div id="post-gate-title" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-teal-600 dark:text-teal-400 mb-5 line-clamp-2">
+        Article Title
+      </div>
+
+      <form id="post-gate-form" class="space-y-4">
+        <p id="post-gate-error" role="alert" class="hidden text-sm text-red-600 dark:text-red-400"></p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Your Full Name</label>
+          <div class="relative">
+            <i class="uil uil-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="post-gate-name" type="text" required placeholder="e.g. Dr. Jane Doe" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Your Email Address</label>
+          <div class="relative">
+            <i class="uil uil-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input id="post-gate-email" type="email" required placeholder="jane.doe@university.edu" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <span class="block text-[11px] text-slate-400 mt-1">We will log your request and provide immediate access.</span>
+        </div>
+
+        <button type="submit" id="post-gate-submit-btn" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs tracking-wide shadow-md transition flex items-center justify-center gap-2">
+          <i class="uil uil-download-alt"></i>
+          <span>Confirm &amp; Download PDF</span>
+        </button>
+      </form>
+
+      <div id="post-gate-success" class="hidden text-center py-6">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3 text-xl">
+          <i class="uil uil-check"></i>
+        </div>
+        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Download Starting!</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Thank you for registering. Your document is downloading now.</p>
+      </div>
+
+    </div>
+  </div>
   <!-- ========================================================================
        4. Client Script Logic
        ======================================================================== -->
   <script>
-    // Theme Switcher
-    const themeToggle = document.getElementById('theme-toggle');
-    themeToggle?.addEventListener('click', () => {
-      if (document.documentElement.classList.contains('dark')) {
-        document.documentElement.classList.remove('dark');
-        localStorage.theme = 'light';
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.theme = 'dark';
-      }
-    });
-
-    // Mobile Menu
-    const mobileBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    mobileBtn?.addEventListener('click', () => {
-      mobileMenu.classList.toggle('hidden');
-    });
-
     // Toast Helper
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -552,7 +534,7 @@
       if (metaDesc) metaDesc.content = post.excerpt || post.title;
 
       // 2. Category & Read Time
-      document.getElementById('article-category').innerText = post.category || 'General';
+      document.getElementById('article-category').innerText = SiteHelpers.categoryLabel(post.category, 'Article');
       document.getElementById('article-readtime').innerText = post.read_time || '4 min read';
       
       const dateFormatted = new Date(post.created_at).toLocaleDateString('en-GB', {
@@ -625,68 +607,33 @@
       document.getElementById('btn-share-twitter').href = twUrl;
     }
 
+    function renderRelatedArticles(posts, currentId) {
+      const relatedGrid = document.getElementById('related-grid');
+      if (!relatedGrid) return;
+      const related = posts.filter(post => String(post.id) !== String(currentId)).slice(0, 3);
+      relatedGrid.replaceChildren();
+      relatedGrid.parentElement.classList.toggle('hidden', related.length === 0);
+
+      related.forEach(post => {
+        const card = document.createElement('a');
+        card.href = `/blog/${encodeURIComponent(post.id)}`;
+        card.className = 'related-card group rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 hover:border-teal-500 dark:hover:border-teal-500 focus-visible:outline-teal-600 transition flex flex-col';
+        card.innerHTML = `
+          <h3 class="font-display font-bold text-base text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition line-clamp-2 mb-2 leading-snug">${escapeHtml(post.title)}</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 line-clamp-3 mb-5">${escapeHtml(post.excerpt || '')}</p>
+          <span class="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-teal-600 dark:text-teal-400 font-semibold">Read article</span>
+        `;
+        relatedGrid.appendChild(card);
+      });
+    }
+
     async function loadRelatedArticles(currentId) {
       try {
         const res = await fetch('/api/blogs');
         const data = await res.json();
-        if (!data.success || !data.blogs) return;
-
-        const related = data.blogs.filter((b) => b.id !== currentId).slice(0, 3);
-        const relatedGrid = document.getElementById('related-grid');
-        if (!relatedGrid) return;
-        relatedGrid.innerHTML = '';
-
-        if (related.length === 0) {
-          relatedGrid.parentElement.classList.add('hidden');
-          return;
-        }
-
-        related.forEach((p) => {
-          const card = document.createElement('a');
-          card.href = `/blog/${p.id}`;
-          card.className = 'group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm hover:shadow-lg hover:border-teal-500/40 transition duration-300 flex flex-col justify-between';
-
-          const cat = p.category || 'General';
-          const cleanCover = p.cover_url && typeof p.cover_url === 'string' ? p.cover_url.trim() : '';
-          const hasCover = cleanCover !== '' && cleanCover !== 'null' && cleanCover !== 'undefined' && !cleanCover.includes('maryam-avatar.jpg');
-
-          const coverMarkup = hasCover
-            ? `<div class="h-36 w-full rounded-2xl overflow-hidden mb-3.5 bg-slate-100 dark:bg-slate-800 relative group-hover:scale-[1.01] transition duration-300 border border-slate-100 dark:border-slate-800">
-                 <img src="${escapeHtml(cleanCover)}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover object-top" onerror="this.parentElement.style.display='none'" />
-                 <div class="absolute bottom-2 left-2">
-                   <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-600/90 text-white backdrop-blur-xs">
-                     ${escapeHtml(cat)}
-                   </span>
-                 </div>
-               </div>`
-            : `<div class="h-20 w-full rounded-2xl mb-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between px-4 group-hover:border-teal-500/40 transition duration-300">
-                 <span class="w-7 h-7 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center text-xs font-bold">
-                   <i class="uil uil-file-alt"></i>
-                 </span>
-                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-600/90 text-white">
-                   ${escapeHtml(cat)}
-                 </span>
-               </div>`;
-
-          card.innerHTML = `
-            <div>
-              ${coverMarkup}
-              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition line-clamp-2 mb-1.5 leading-snug">
-                ${escapeHtml(p.title)}
-              </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">
-                ${escapeHtml(p.excerpt || '')}
-              </p>
-            </div>
-            <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-teal-600 dark:text-teal-400 font-semibold">
-              <span>Read Article</span>
-              <i class="uil uil-arrow-right group-hover:translate-x-1 transition"></i>
-            </div>
-          `;
-          relatedGrid.appendChild(card);
-        });
-      } catch (e) {
-        console.error('Error loading related posts:', e);
+        if (res.ok && data.success && Array.isArray(data.blogs)) renderRelatedArticles(data.blogs, currentId);
+      } catch (error) {
+        console.error('Error loading related posts:', error);
       }
     }
 
@@ -708,11 +655,13 @@
     const postGateSubmitBtn = document.getElementById('post-gate-submit-btn');
     const postGateSuccess = document.getElementById('post-gate-success');
     const postGateTitle = document.getElementById('post-gate-title');
+    const postGateError = document.getElementById('post-gate-error');
 
     function openArticleDownloadGate() {
       if (!currentPost) return;
       postGateTitle.textContent = currentPost.title || 'Article Document';
       postGateSuccess.classList.add('hidden');
+      postGateError.classList.add('hidden');
       postGateForm.classList.remove('hidden');
       postGateModal.classList.remove('hidden');
       setTimeout(() => postGateNameInput?.focus(), 100);
@@ -726,51 +675,33 @@
       if (e.target === postGateModal) closeArticleDownloadGate();
     });
 
-    postGateForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentPost) return;
-
+    postGateForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!currentPost || postGateSubmitBtn.disabled) return;
       const name = postGateNameInput.value.trim();
       const email = postGateEmailInput.value.trim();
       if (!name || !email) return;
-
+      postGateError.classList.add('hidden');
       postGateSubmitBtn.disabled = true;
-      postGateSubmitBtn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> <span>Preparing PDF Document...</span>`;
-
+      postGateSubmitBtn.textContent = 'Preparing PDF…';
       try {
-        const res = await fetch(`/api/blogs/${currentPost.id}/capture-download`, {
+        const response = await fetch(`/api/blogs/${currentPost.id}/capture-download`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, email }),
         });
-        const data = await res.json();
-        if (data.success && data.download_url) {
-          postGateForm.classList.add('hidden');
-          postGateSuccess.classList.remove('hidden');
-
-          // Trigger download
-          const a = document.createElement('a');
-          a.href = data.download_url;
-          a.download = '';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-
-          setTimeout(() => {
-            closeArticleDownloadGate();
-            postGateForm.reset();
-            postGateSubmitBtn.disabled = false;
-            postGateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
-          }, 1800);
-        } else {
-          alert(data.error || 'Failed to process download.');
-          postGateSubmitBtn.disabled = false;
-          postGateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
-        }
-      } catch (err) {
-        alert('Network error connecting to server.');
+        const data = await response.json();
+        if (!response.ok || !data.success || !data.download_url) throw new Error(data.error || 'The download could not be prepared. Please try again.');
+        await SiteDownloads.download(data.download_url, currentPost.slug || currentPost.title);
+        postGateForm.classList.add('hidden');
+        postGateSuccess.classList.remove('hidden');
+        postGateForm.reset();
+      } catch (error) {
+        postGateError.textContent = error.message || 'The download failed. Please try again.';
+        postGateError.classList.remove('hidden');
+      } finally {
         postGateSubmitBtn.disabled = false;
-        postGateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
+        postGateSubmitBtn.innerHTML = '<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>';
       }
     });
 
@@ -781,64 +712,6 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadArticle();
     });
-  </script>
-
-  <!-- ========================================================================
-       Lead Capture Gate Modal (Download Article PDF)
-       ======================================================================== -->
-  <div id="post-gate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8">
-      
-      <button onclick="closeArticleDownloadGate()" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Close">
-        <i class="uil uil-times text-lg"></i>
-      </button>
-
-      <div class="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center text-2xl mb-4">
-        <i class="uil uil-file-download-alt"></i>
-      </div>
-
-      <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-1.5">Download Article PDF</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">
-        Please confirm your details to download an executive formatted PDF of:
-      </p>
-      <div id="post-gate-title" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-teal-600 dark:text-teal-400 mb-5 line-clamp-2">
-        Article Title
-      </div>
-
-      <form id="post-gate-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Your Full Name</label>
-          <div class="relative">
-            <i class="uil uil-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input id="post-gate-name" type="text" required placeholder="e.g. Dr. Jane Doe" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-500" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Your Email Address</label>
-          <div class="relative">
-            <i class="uil uil-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input id="post-gate-email" type="email" required placeholder="jane.doe@university.edu" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-teal-500" />
-          </div>
-          <span class="block text-[11px] text-slate-400 mt-1">We will log your request and provide immediate access.</span>
-        </div>
-
-        <button type="submit" id="post-gate-submit-btn" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs tracking-wide shadow-md transition flex items-center justify-center gap-2">
-          <i class="uil uil-download-alt"></i>
-          <span>Confirm &amp; Download PDF</span>
-        </button>
-      </form>
-
-      <div id="post-gate-success" class="hidden text-center py-6">
-        <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3 text-xl">
-          <i class="uil uil-check"></i>
-        </div>
-        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Download Starting!</h4>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Thank you for registering. Your document is downloading now.</p>
-      </div>
-
-    </div>
-  </div>
   </script>
 </body>
 </html>

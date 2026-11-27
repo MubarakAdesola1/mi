@@ -65,6 +65,8 @@ h1, h2, h3, h4, h5, h6, .font-display {
   transition: all 0.3s ease;
 }
 
+.site-page-main { padding-top: 5rem; }
+
 /* Breathing animation for hero status indicator */
 @keyframes pulseGlow {
   0%, 100% {
@@ -106,7 +108,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
   right: 1.25rem;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 45;
+  z-index: 70;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -116,7 +118,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
   backdrop-filter: blur(8px);
   border: 1px solid rgba(226, 232, 240, 0.8);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-  opacity: 0.4;
+  opacity: 1;
   transition: opacity 0.3s ease, background-color 0.3s ease;
 }
 
@@ -128,6 +130,46 @@ h1, h2, h3, h4, h5, h6, .font-display {
   background: rgba(30, 41, 59, 0.8);
   border-color: rgba(51, 65, 85, 0.8);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.font-scaler-widget .font-scale-button {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #334155;
+  font: 700 12px/1 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+.font-scaler-widget #font-scale-reset { font-size: 10px; }
+.font-scaler-widget .font-scale-button:hover { background: #ccfbf1; color: #0f766e; }
+.font-scaler-widget .font-scale-button:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
+.font-scaler-widget .font-scale-button:disabled { opacity: .45; cursor: not-allowed; }
+.dark .font-scaler-widget .font-scale-button { background: #1e293b; color: #e2e8f0; }
+.dark .font-scaler-widget .font-scale-button:hover { background: #134e4a; color: #99f6e4; }
+.font-scaler-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+@media (max-width: 639px) {
+  .publication-mode-switch { width: 100%; max-width: 100%; }
+  .publication-mode-switch > button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 10px 8px; gap: 6px; }
+  .publication-mode-switch > button > i { display: none; }
+  .publication-mode-switch > button > span:last-child { flex-shrink: 0; margin-left: 0; }
+  .font-scaler-widget {
+    top: auto;
+    bottom: 1rem;
+    right: 1rem;
+    transform: none;
+    flex-direction: row;
+    padding: .4rem;
+    gap: .35rem;
+  }
 }
 
 /* Custom Scrollbar */

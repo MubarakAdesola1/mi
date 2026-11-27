@@ -7,8 +7,8 @@ export default defineConfig({
   },
   auth: true,
   buckets: {
-    // "public_read" allows anonymous reads for visitor book covers & PDFs
-    assets: { access: "public_read" },
+    // Files are served through the API; attachment downloads require a registration ticket.
+    assets: { access: "private" },
   },
   // Branch policy: per-branch tuning
   branch: (branch) => {

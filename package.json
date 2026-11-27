@@ -5,7 +5,10 @@
     "build": "node --dns-result-order=ipv4first scripts/build.js",
     "start": "node --dns-result-order=ipv4first server.js",
     "dev": "node --dns-result-order=ipv4first server.js",
-    "test": "node --dns-result-order=ipv4first test/test-services.js"
+    "test": "node --test test/*.test.js",
+    "test:integration": "node --dns-result-order=ipv4first test/test-services.js",
+    "db:migrate": "node --dns-result-order=ipv4first scripts/migrate.js",
+    "admin:provision": "node --dns-result-order=ipv4first scripts/create-admin.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1157.0",
@@ -21,16 +24,22 @@
     "multer": "^2.5.0",
     "pdf-lib": "^1.17.1",
     "pg": "^8.23.1",
+    "sanitize-html": "^2.18.2",
     "ws": "^8.22.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",
     "@types/ws": "^8.18.2",
+    "jsdom": "^31.0.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

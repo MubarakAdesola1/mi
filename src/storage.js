@@ -1,9 +1,10 @@
 const dns = require("dns");
 try { dns.setDefaultResultOrder("ipv4first"); } catch (e) {}
-const { S3Client, PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
+const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, HeadBucketCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { PDFDocument, rgb, StandardFonts } = require("pdf-lib");
-require("dotenv").config({ path: ".env.local" });
+const { badRequest } = require("./validation");
+require("dotenv").config({ path: ".env.local", quiet: true });
 
 const s3Client = new S3Client({
   region: process.env.AWS_REGION || "us-east-2",
@@ -15,7 +16,44 @@ const s3Client = new S3Client({
   },
 });
 
-const DEFAULT_BUCKET = "assets";
+const DEFAULT_BUCKET = process.env.AWS_BUCKET || "assets";
+
+function objectKeyFromUrl(value) {
+  if (typeof value !== "string" || !process.env.AWS_ENDPOINT_URL_S3) return null;
+  try {
+    const base = new URL(`${process.env.AWS_ENDPOINT_URL_S3.replace(/\/+$/, "")}/${DEFAULT_BUCKET}/`);
+    const url = new URL(value);
+    if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return null;
+    const key = decodeURIComponent(url.pathname.slice(base.pathname.length));
+    return /^(?:covers|blogs|books)\/[\w./-]+$/.test(key) && !key.includes("..") ? key : null;
+  } catch { return null; }
+}
+
+function imageType(buffer) {
+  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return { mime: "image/png", extension: "png" };
+  if (buffer.length >= 3 && buffer[0] === 255 && buffer[1] === 216 && buffer[2] === 255) return { mime: "image/jpeg", extension: "jpg" };
+  if (buffer.length >= 12 && buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") return { mime: "image/webp", extension: "webp" };
+  throw badRequest("Cover files must be PNG, JPEG, or WebP images.");
+}
+
+async function validatePdf(buffer) {
+  if (!buffer.subarray(0, 5).equals(Buffer.from("%PDF-"))) throw badRequest("Please upload a valid PDF document.");
+  try {
+    const pdf = await PDFDocument.load(buffer);
+    if (!pdf.getPageCount()) throw new Error("Empty PDF");
+    return pdf.getPageCount();
+  } catch { throw badRequest("The PDF is invalid or password protected."); }
+}
+
+async function deleteObject(key) {
+  await s3Client.send(new DeleteObjectCommand({ Bucket: DEFAULT_BUCKET, Key: key }));
+}
+
+async function checkConnection() {
+  if (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY || !process.env.AWS_ENDPOINT_URL_S3) return false;
+  await s3Client.send(new HeadBucketCommand({ Bucket: DEFAULT_BUCKET }), { abortSignal: AbortSignal.timeout(5000) });
+  return true;
+}
 
 /**
  * Uploads a buffer directly to Neon Object Storage
@@ -296,4 +334,9 @@ module.exports = {
   getPresignedReadUrl,
   generateBrandedPdf,
   getObjectStream,
+  objectKeyFromUrl,
+  imageType,
+  validatePdf,
+  deleteObject,
+  checkConnection,
 };

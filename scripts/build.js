@@ -1,62 +1,21 @@
-const dns = require("dns");
-try { dns.setDefaultResultOrder("ipv4first"); } catch (e) {}
-require("dotenv").config({ path: ".env.local" });
-const { runMigration } = require("./migrate");
-const { s3Client } = require("../src/storage");
-const { ListBucketsCommand } = require("@aws-sdk/client-s3");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const root = path.join(__dirname, "..");
 
-async function build() {
-  console.log("==========================================");
-  console.log("Building Maryam Irekeola Portfolio Application");
-  console.log("==========================================");
-
-  // 1. Verify Environment Variables
-  console.log("\n[1/4] Checking required Neon environment variables...");
-  const requiredVars = [
-    "DATABASE_URL",
-    "AWS_ENDPOINT_URL_S3",
-    "AWS_ACCESS_KEY_ID",
-    "AWS_SECRET_ACCESS_KEY",
-    "NEON_AUTH_BASE_URL",
-    "NEON_REALTIME_URL",
-  ];
-
-  const missing = requiredVars.filter((v) => !process.env[v]);
-  if (missing.length > 0) {
-    throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
-  }
-  console.log("✓ All 4 Neon services environment variables verified.");
-
-  // 2. Run Database Migrations
-  console.log("\n[2/4] Running Postgres schema migrations on Neon Lakebase...");
-  await runMigration();
-  console.log("✓ Database tables verified and up to date.");
-
-  // 3. Verify Neon Object Storage Connection
-  console.log("\n[3/4] Verifying Neon Object Storage S3 connectivity...");
-  const bucketRes = await s3Client.send(new ListBucketsCommand({}));
-  console.log(`✓ Object Storage connected. Available buckets: ${bucketRes.Buckets.map((b) => b.Name).join(", ")}`);
-
-  // 4. Verify Static Assets & Entry Points
-  console.log("\n[4/4] Verifying application static pages...");
-  const fs = require("fs");
-  const path = require("path");
-  const files = ["index.html", "blog.html", "post.html", "books.html", "admin/index.html", "assets/css/custom.css", "assets/js/main.js"];
-  for (const f of files) {
-    const fullPath = path.join(__dirname, "..", f);
-    if (!fs.existsSync(fullPath)) {
-      console.warn(`! Note: ${f} will be generated.`);
-    } else {
-      console.log(`✓ ${f} verified.`);
+function build() {
+  const files = ["index.html", "blog.html", "post.html", "books.html", "admin/index.html", "partials/site-header.html", "assets/css/custom.css", "assets/js/main.js", "assets/js/helpers.js", "assets/js/accessibility.js", "assets/js/site-header.js", "assets/js/downloads.js", "assets/admin/admin.css", "assets/admin/admin.js", "server.js"];
+  for (const file of files) {
+    const source = fs.readFileSync(path.join(root, file), "utf8");
+    if (file.endsWith(".js")) new vm.Script(source, { filename: file });
+    if (file.endsWith(".html")) for (const match of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (!/\bsrc\s*=/.test(match[1])) new vm.Script(match[2], { filename: file });
     }
   }
-
-  console.log("\n==========================================");
-  console.log("BUILD SUCCESSFUL: All Neon services wired and ready.");
-  console.log("==========================================");
+  for (const directory of ["src", "scripts", "test"]) for (const file of fs.readdirSync(path.join(root, directory))) {
+    if (file.endsWith(".js")) new vm.Script(fs.readFileSync(path.join(root, directory, file), "utf8"), { filename: `${directory}/${file}` });
+  }
+  console.log("Application files and JavaScript verified. Build does not access or modify external services.");
 }
-
-build().catch((err) => {
-  console.error("\n❌ Build failed:", err);
-  process.exit(1);
-});
+if (require.main === module) { try { build(); } catch (err) { console.error("Build failed:", err.message); process.exitCode = 1; } }
+module.exports = { build };

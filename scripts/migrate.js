@@ -1,176 +1,85 @@
-require("dotenv").config({ path: ".env.local" });
-const db = require("../src/db");
+require("dotenv").config({ path: ".env.local", quiet: true });
 const bcrypt = require("bcryptjs");
+const { randomBytes } = require("crypto");
+const defaultDb = require("../src/db");
 
-async function runMigration() {
-  console.log("Migrating database schema on Neon Lakebase Postgres (HTTPS over Port 443)...");
+const schema = [
+  "SELECT pg_advisory_xact_lock(67418201)",
+  `CREATE TABLE IF NOT EXISTS public.schema_migrations (version INT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
+  `CREATE TABLE IF NOT EXISTS public.books (
+    id SERIAL PRIMARY KEY, title VARCHAR(255) NOT NULL, author VARCHAR(255) DEFAULT 'Maryam Irekeola, PhD',
+    category VARCHAR(100) DEFAULT 'Publication', description TEXT, cover_url TEXT, pdf_url TEXT NOT NULL, pdf_key TEXT,
+    page_count INT DEFAULT 1, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS public.admin_users (
+    id SERIAL PRIMARY KEY, username VARCHAR(100) UNIQUE NOT NULL, password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(50) DEFAULT 'admin', created_at TIMESTAMPTZ DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS public.categories (id SERIAL PRIMARY KEY, name VARCHAR(100) UNIQUE NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW())`,
+  `CREATE TABLE IF NOT EXISTS public.blogs (
+    id SERIAL PRIMARY KEY, title VARCHAR(255) NOT NULL, slug VARCHAR(255) UNIQUE, author VARCHAR(255) DEFAULT 'Maryam Irekeola, PhD',
+    category VARCHAR(100) DEFAULT 'General', excerpt TEXT, content TEXT NOT NULL, cover_url TEXT,
+    read_time VARCHAR(50) DEFAULT '4 min read', published BOOLEAN DEFAULT true,
+    created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS public.book_downloads (
+    id SERIAL PRIMARY KEY, book_id INT REFERENCES public.books(id) ON DELETE SET NULL,
+    book_title VARCHAR(255) NOT NULL, visitor_name VARCHAR(150) NOT NULL, visitor_email VARCHAR(255) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`,
+  `ALTER TABLE public.book_downloads ADD COLUMN IF NOT EXISTS blog_id INT REFERENCES public.blogs(id) ON DELETE SET NULL`,
+  `ALTER TABLE public.book_downloads ADD COLUMN IF NOT EXISTS item_type VARCHAR(50) DEFAULT 'book'`,
+  `CREATE TABLE IF NOT EXISTS public.admin_sessions (
+    id UUID PRIMARY KEY, admin_id INT NOT NULL REFERENCES public.admin_users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS admin_sessions_expires_at_idx ON public.admin_sessions(expires_at)`,
+  `INSERT INTO public.categories (name) VALUES ('General'), ('Publication'), ('Academic Toolkits'), ('Research Guides'), ('Policy Briefs'), ('Publications') ON CONFLICT (name) DO NOTHING`,
+  `INSERT INTO public.categories (name) SELECT DISTINCT category FROM public.books WHERE category IS NOT NULL AND category <> '' ON CONFLICT (name) DO NOTHING`,
+  `INSERT INTO public.categories (name) SELECT DISTINCT category FROM public.blogs WHERE category IS NOT NULL AND category <> '' ON CONFLICT (name) DO NOTHING`,
+  `UPDATE public.books SET category = 'General' WHERE category IS NULL OR category = ''`,
+  `UPDATE public.blogs SET category = 'General' WHERE category IS NULL OR category = ''`,
+  `ALTER TABLE public.books ALTER COLUMN category SET NOT NULL`,
+  `ALTER TABLE public.blogs ALTER COLUMN category SET NOT NULL`,
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'books_category_fkey' AND conrelid = 'public.books'::regclass) THEN
+      ALTER TABLE public.books ADD CONSTRAINT books_category_fkey FOREIGN KEY (category) REFERENCES public.categories(name) ON UPDATE CASCADE;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'blogs_category_fkey' AND conrelid = 'public.blogs'::regclass) THEN
+      ALTER TABLE public.blogs ADD CONSTRAINT blogs_category_fkey FOREIGN KEY (category) REFERENCES public.categories(name) ON UPDATE CASCADE;
+    END IF;
+  END $$`,
+  `INSERT INTO public.schema_migrations (version) VALUES (1) ON CONFLICT (version) DO NOTHING`,
+];
 
-  // 1. Books Table
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS public.books (
-      id SERIAL PRIMARY KEY,
-      title VARCHAR(255) NOT NULL,
-      author VARCHAR(255) DEFAULT 'Maryam Irekeola, PhD',
-      category VARCHAR(100) DEFAULT 'Publication',
-      description TEXT,
-      cover_url TEXT,
-      pdf_url TEXT NOT NULL,
-      pdf_key TEXT,
-      page_count INT DEFAULT 1,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-  console.log("✓ Table 'public.books' verified/created.");
-
-  // 2. Admin Users Table
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS public.admin_users (
-      id SERIAL PRIMARY KEY,
-      username VARCHAR(100) UNIQUE NOT NULL,
-      password_hash VARCHAR(255) NOT NULL,
-      role VARCHAR(50) DEFAULT 'admin',
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-  console.log("✓ Table 'public.admin_users' verified/created.");
-
-  // 3. Categories Table
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS public.categories (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(100) UNIQUE NOT NULL,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-  console.log("✓ Table 'public.categories' verified/created.");
-
-  // 4. Book & Blog Downloads (Lead Capture) Table
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS public.book_downloads (
-      id SERIAL PRIMARY KEY,
-      book_id INT REFERENCES public.books(id) ON DELETE SET NULL,
-      book_title VARCHAR(255) NOT NULL,
-      visitor_name VARCHAR(150) NOT NULL,
-      visitor_email VARCHAR(255) NOT NULL,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-  await db.query(`ALTER TABLE public.book_downloads ADD COLUMN IF NOT EXISTS blog_id INT REFERENCES public.blogs(id) ON DELETE SET NULL`);
-  await db.query(`ALTER TABLE public.book_downloads ADD COLUMN IF NOT EXISTS item_type VARCHAR(50) DEFAULT 'book'`);
-  console.log("✓ Table 'public.book_downloads' verified/created.");
-
-  // 5. Blogs Table
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS public.blogs (
-      id SERIAL PRIMARY KEY,
-      title VARCHAR(255) NOT NULL,
-      slug VARCHAR(255) UNIQUE,
-      author VARCHAR(255) DEFAULT 'Maryam Irekeola, PhD',
-      category VARCHAR(100) DEFAULT 'General',
-      excerpt TEXT,
-      content TEXT NOT NULL,
-      cover_url TEXT,
-      read_time VARCHAR(50) DEFAULT '4 min read',
-      published BOOLEAN DEFAULT true,
-      created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-  console.log("✓ Table 'public.blogs' verified/created.");
-
-  // Seed default categories including General
-  const defaultCats = ["General", "Academic Toolkits", "Research Guides", "Policy Briefs", "Publications"];
-  for (const catName of defaultCats) {
-    await db.query(
-      "INSERT INTO public.categories (name) VALUES ($1) ON CONFLICT (name) DO NOTHING",
-      [catName]
-    );
-  }
-  console.log("✓ Default categories verified/seeded.");
-
-  // 3. Seed default admin account if none exists
-  const adminCheck = await db.query("SELECT id FROM public.admin_users WHERE username = $1", ["admin"]);
-  if (adminCheck.rows.length === 0) {
-    const defaultPass = "admin123";
-    const hash = await bcrypt.hash(defaultPass, 10);
-    await db.query(
-      "INSERT INTO public.admin_users (username, password_hash, role) VALUES ($1, $2, $3)",
-      ["admin", hash, "admin"]
-    );
-    console.log("✓ Default admin account seeded: username 'admin', password 'admin123'");
-  } else {
-    console.log("✓ Admin account verified.");
-  }
-
-  // 4. Seed sample publication if books table is empty
-  const bookCheck = await db.query("SELECT COUNT(*)::int as count FROM public.books");
-  if (parseInt(bookCheck.rows[0].count, 10) === 0) {
-    const s3Host = process.env.AWS_ENDPOINT_URL_S3 ? new URL(process.env.AWS_ENDPOINT_URL_S3).hostname : "storage";
-    const samplePdfUrl = `https://${s3Host}/assets/sample-phd-guide.pdf`;
-    await db.query(
-      `INSERT INTO public.books (title, author, category, description, cover_url, pdf_url, pdf_key, page_count)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [
-        "Navigating the PhD Journey: A Practical Guide to Resilience and Impact",
-        "Maryam Irekeola, PhD",
-        "Academic Toolkits",
-        "An executive guide synthesized from doctoral research, sharing methodologies for academic productivity, research communication, and international collaboration.",
-        "assets/img/maryam-irekeola.jpg",
-        samplePdfUrl,
-        "sample-phd-guide.pdf",
-        24,
-      ]
-    );
-    console.log("✓ Seeded introductory publication.");
-  }
-
-  // 5. Seed sample blog post if blogs table is empty
-  const blogCheck = await db.query("SELECT COUNT(*)::int as count FROM public.blogs");
-  if (parseInt(blogCheck.rows[0].count, 10) === 0) {
-    await db.query(
-      `INSERT INTO public.blogs (title, slug, author, category, excerpt, content, cover_url, read_time, published)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [
-        "Bridging the Gap: Translating Academic Research into Real-World Policy",
-        "bridging-the-gap-translating-research-into-policy",
-        "Maryam Irekeola, PhD",
-        "Policy Briefs",
-        "Groundbreaking research too often remains locked behind institutional repositories. Here is an actionable framework for translating complex data into policy solutions that drive societal change.",
-        `<h2>The Dilemma of Academic Research</h2>
-<p>In contemporary academia, researchers spend years rigorous validating methodologies, aggregating field data, and producing peer-reviewed findings. Yet a persistent paradox remains: our most vital insights often fail to penetrate government legislative agendas and executive decision-making desks.</p>
-
-<h3>1. Communicating Beyond the Jargon</h3>
-<p>Policymakers, legislators, and community advocates do not lack interest in scientific rigor; they lack the luxury of parsing 80-page regression models during 15-minute briefings. Bridging the gap requires researchers to master the art of <strong>executive synthesis</strong>—distilling conclusions into strategic trade-offs, measurable economic impacts, and actionable recommendations.</p>
-
-<blockquote>"Academic rigor without accessible communication is potential without power. Our ultimate responsibility is not merely publication, but public impact."</blockquote>
-
-<h3>2. Co-Design from Inception</h3>
-<p>Effective policy research does not begin in an isolated laboratory and land on a minister's desk post-facto. The most impactful studies integrate stakeholders from initial hypothesis formulation, ensuring that research questions directly align with urgent societal bottlenecks.</p>
-
-<h3>3. Sustained Advocacy and Media Engagement</h3>
-<p>Publishing an open-access paper is only step one. Translating insights into practice demands persistent engagement through op-eds, participatory workshops, policy briefs, and digital dissemination channels.</p>
-
-<p>As researchers and thought leaders, our mission extends beyond university walls—it is to build pathways where data informs dignity, policy, and progress.</p>`,
-        "assets/img/maryam-new.jpg",
-        "4 min read",
-        true,
-      ]
-    );
-    console.log("✓ Seeded introductory blog post.");
-  }
-
-  console.log("Migration completed successfully!");
+function validateAdminCredentials(username, password) {
+  if (typeof username !== "string" || !username.trim() || username.length > 100) throw new Error("ADMIN_USERNAME is required and must contain at most 100 characters.");
+  if (typeof password !== "string" || password.length < 12 || Buffer.byteLength(password) > 72) throw new Error("ADMIN_PASSWORD must contain at least 12 characters and at most 72 bytes.");
 }
 
-if (require.main === module) {
-  runMigration()
-    .then(() => process.exit(0))
-    .catch((err) => {
-      console.error("Migration failed:", err);
-      process.exit(1);
-    });
+async function provisionAdmin({ db = defaultDb, username, password, replace = false }) {
+  validateAdminCredentials(username, password);
+  const hash = await bcrypt.hash(password, 12);
+  const update = replace ? "DO UPDATE SET password_hash = EXCLUDED.password_hash, role = 'admin'" : "DO NOTHING";
+  const result = await db.query(`INSERT INTO public.admin_users (username, password_hash, role) VALUES ($1, $2, 'admin') ON CONFLICT (username) ${update} RETURNING id`, [username.trim(), hash]);
+  return result.rows[0] || null;
 }
 
-module.exports = { runMigration };
+async function runMigration({ db = defaultDb, env = process.env } = {}) {
+  if (env.ADMIN_USERNAME || env.ADMIN_PASSWORD) validateAdminCredentials(env.ADMIN_USERNAME, env.ADMIN_PASSWORD);
+  await db.transaction(schema);
+  // Disable the known legacy credential. Existing sessions also become invalid when its hash changes.
+  const users = await db.query("SELECT id, password_hash FROM public.admin_users");
+  for (const user of users.rows) {
+    if (await bcrypt.compare("admin123", user.password_hash)) {
+      const lockedHash = await bcrypt.hash(randomBytes(48).toString("base64url"), 12);
+      await db.query("UPDATE public.admin_users SET password_hash = $1 WHERE id = $2 AND password_hash = $3", [lockedHash, user.id, user.password_hash]);
+      console.warn("Disabled a legacy default password. Provision a new administrator password with npm run admin:provision.");
+    }
+  }
+  if (env.ADMIN_USERNAME && env.ADMIN_PASSWORD) await provisionAdmin({ db, username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD });
+  console.log("Database migration completed.");
+}
 
+if (require.main === module) runMigration().catch(err => { console.error("Migration failed:", err.message); process.exitCode = 1; });
+module.exports = { runMigration, provisionAdmin, validateAdminCredentials, schema };

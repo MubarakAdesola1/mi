@@ -2,6 +2,10 @@
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <script src="/assets/js/helpers.js"></script>
+  <script src="/assets/js/accessibility.js"></script>
+  <script src="/assets/js/site-header.js" defer></script>
+  <script src="/assets/js/downloads.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blog &amp; Publications — Maryam Irekeola, PhD</title>
   <meta name="description" content="Articles, analytical essays, books, and publications by Maryam Irekeola, PhD. Read online, share insights, or download research documents." />
@@ -54,74 +58,12 @@
   <!-- ========================================================================
        1. Navigation Bar
        ======================================================================== -->
-  <header class="nav-fixed bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      
-      <!-- Brand Avatar & Back Home -->
-      <a href="/" class="flex items-center gap-3 group" aria-label="Maryam Irekeola — Home">
-        <img src="assets/img/maryam-avatar.jpg" alt="Maryam Irekeola" class="w-12 h-12 rounded-full object-cover object-top border-2 border-teal-500 shadow-sm group-hover:scale-105 transition duration-300" />
-        <div class="hidden sm:block">
-          <div class="font-display font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition leading-tight">Maryam Irekeola</div>
-          <div class="text-xs text-teal-600 dark:text-teal-400 font-medium">PhD Researcher &amp; Author</div>
-        </div>
-      </a>
-
-      <!-- Desktop Navigation Links -->
-      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
-        <a href="/#about" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">About</a>
-        <a href="/#insightspace" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
-          <span class="inline-block w-2 h-2 rounded-full bg-purple-500"></span>
-          InsightSpace.Co
-        </a>
-        <a href="/#research" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">Research &amp; Papers</a>
-        <a href="/#speaking" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">Speaking</a>
-        
-        <!-- Active Blog & Publications Tab -->
-        <a href="/blog" class="px-3.5 py-2 text-sm font-semibold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/30 rounded-lg transition flex items-center gap-1.5 border border-teal-200/60 dark:border-teal-800/60">
-          <i class="uil uil-newspaper"></i>
-          <span>Blog &amp; Library</span>
-        </a>
-
-        <a href="/#contact" class="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">Contact</a>
-      </nav>
-
-      <!-- Right Controls -->
-      <div class="flex items-center space-x-2.5">
-        <!-- Live Realtime Badge -->
-        <div id="realtime-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 text-xs font-medium border border-teal-200 dark:border-teal-800/80">
-          <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
-          <span class="text-[11px]">Live Sync</span>
-        </div>
-
-        <!-- Dark/Light Mode Switcher -->
-        <button id="theme-toggle" class="p-2.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Toggle theme">
-          <i class="uil uil-moon text-lg dark:hidden"></i>
-          <i class="uil uil-sun text-lg hidden dark:block text-amber-400"></i>
-        </button>
-
-        <!-- Mobile Menu Toggle Button -->
-        <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Open menu">
-          <i class="uil uil-bars text-xl"></i>
-        </button>
-      </div>
-
-    </div>
-
-    <!-- Mobile Drawer -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 pt-2 pb-6 space-y-1">
-      <a href="/#about" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">About</a>
-      <a href="/#insightspace" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">InsightSpace.Co</a>
-      <a href="/#research" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">Research &amp; Papers</a>
-      <a href="/#speaking" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">Speaking</a>
-      <a href="/blog" class="block py-2 text-sm font-semibold text-teal-600 dark:text-teal-400">Blog &amp; Library</a>
-      <a href="/#contact" class="block py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-teal-600">Contact</a>
-    </div>
-  </header>
+  <!-- SITE_HEADER -->
 
   <!-- ========================================================================
        2. Hero Section & View Switcher
        ======================================================================== -->
-  <main class="flex-grow">
+  <main class="site-page-main flex-grow">
     <section class="relative pt-12 pb-8 overflow-hidden">
       <!-- Glow Gradients -->
       <div class="absolute top-10 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-72 bg-gradient-to-r from-teal-500/10 via-purple-500/10 to-teal-500/10 blur-3xl pointer-events-none -z-10"></div>
@@ -143,7 +85,7 @@
 
         <!-- Segmented Mode Switcher: Blog Posts <-> Books -->
         <div class="flex items-center justify-center mb-8">
-          <div class="inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300/80 dark:border-slate-800 shadow-inner">
+          <div class="publication-mode-switch inline-flex p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300/80 dark:border-slate-800 shadow-inner">
             <button id="mode-btn-blogs" onclick="switchMode('blogs')" class="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition shadow-sm bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400">
               <i class="uil uil-newspaper text-base"></i>
               <span>Blog Posts</span>
@@ -174,12 +116,7 @@
           </div>
 
           <!-- Category Filter Pills -->
-          <div id="category-filters" class="flex flex-wrap items-center justify-center gap-2 pt-1">
-            <button data-cat="All" class="cat-pill active px-4 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white shadow-sm transition">
-              All
-            </button>
-            <span class="text-xs text-slate-400 italic">Loading categories...</span>
-          </div>
+          <div id="category-filters" class="hidden flex flex-wrap items-center justify-center gap-2 pt-1"></div>
         </div>
 
       </div>
@@ -275,6 +212,7 @@
       </div>
 
       <form id="gate-download-form" class="space-y-4">
+        <p id="gate-error" role="alert" class="hidden text-sm text-red-600 dark:text-red-400"></p>
         <input type="hidden" id="gate-book-id" value="" />
         <input type="hidden" id="gate-item-type" value="book" />
 
@@ -400,25 +338,6 @@
        9. Client JavaScript Logic
        ======================================================================== -->
   <script>
-    // Theme Switcher
-    const themeToggle = document.getElementById('theme-toggle');
-    themeToggle?.addEventListener('click', () => {
-      if (document.documentElement.classList.contains('dark')) {
-        document.documentElement.classList.remove('dark');
-        localStorage.theme = 'light';
-      } else {
-        document.documentElement.classList.add('dark');
-        localStorage.theme = 'dark';
-      }
-    });
-
-    // Mobile Menu
-    const mobileBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    mobileBtn?.addEventListener('click', () => {
-      mobileMenu.classList.toggle('hidden');
-    });
-
     // State
     let currentMode = 'blogs'; // 'blogs' or 'books'
     let currentCategory = 'All';
@@ -482,13 +401,26 @@
     function renderCategoryPills(categories) {
       const filtersEl = document.getElementById('category-filters');
       if (!filtersEl) return;
+      const distinct = [...new Map(categories
+        .filter(category => category.name && !/^all$/i.test(category.name.trim()))
+        .map(category => [category.name.trim().toLowerCase(), { ...category, name: category.name.trim() }])).values()];
+      const selectable = distinct.filter(category => !/^general$/i.test(category.name));
+      const previousCategory = currentCategory;
+      if (distinct.length < 2 || !selectable.some(category => category.name === currentCategory)) currentCategory = 'All';
+      filtersEl.classList.toggle('hidden', distinct.length < 2);
+      if (distinct.length < 2) {
+        filtersEl.replaceChildren();
+        if (previousCategory !== currentCategory) loadData();
+        return;
+      }
+      if (previousCategory !== currentCategory) loadData();
       filtersEl.innerHTML = `
         <button data-cat="All" class="cat-pill ${currentCategory === 'All' ? 'active bg-teal-600 text-white font-semibold' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium'} px-4 py-2 rounded-xl text-xs shadow-sm transition">
           All
         </button>
       `;
 
-      categories.forEach((cat) => {
+      selectable.forEach((cat) => {
         const pill = document.createElement('button');
         pill.setAttribute('data-cat', cat.name);
         pill.className = `cat-pill ${currentCategory === cat.name ? 'active bg-teal-600 text-white font-semibold' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium'} px-4 py-2 rounded-xl text-xs shadow-sm transition`;
@@ -625,7 +557,7 @@
         const card = document.createElement('article');
         card.className = 'group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:shadow-xl hover:border-teal-500/40 transition duration-300 flex flex-col justify-between';
 
-        const displayCat = post.category || 'General';
+        const displayCat = SiteHelpers.categoryLabel(post.category, 'Article');
         const dateFormatted = new Date(post.created_at).toLocaleDateString('en-GB', {
           day: 'numeric',
           month: 'short',
@@ -682,16 +614,18 @@
               <i class="uil uil-book-reader text-sm"></i>
               <span>Read</span>
             </a>
-            <button onclick="promptDownload('${post.id}', '${escapeAttr(post.title)}', 'blog')" class="inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950 text-slate-700 hover:text-teal-600 dark:text-slate-300 dark:hover:text-teal-400 font-semibold text-xs transition border border-slate-200 dark:border-slate-700" title="Download Article as PDF">
+            <button data-action="download-blog" class="inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950 text-slate-700 hover:text-teal-600 dark:text-slate-300 dark:hover:text-teal-400 font-semibold text-xs transition border border-slate-200 dark:border-slate-700" title="Download Article as PDF">
               <i class="uil uil-file-download-alt text-sm"></i>
               <span class="hidden sm:inline">PDF</span>
             </button>
-            <button onclick="openShareModal('${post.id}', '${escapeAttr(post.title)}', '${escapeAttr(post.excerpt || '')}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 text-slate-600 dark:text-slate-300 text-sm transition" title="Share Article">
+            <button data-action="share-blog" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 text-slate-600 dark:text-slate-300 text-sm transition" title="Share Article">
               <i class="uil uil-share-alt"></i>
             </button>
           </div>
         `;
 
+        card.querySelector('[data-action="download-blog"]').addEventListener('click', () => promptDownload(post.id, post.title, 'blog'));
+        card.querySelector('[data-action="share-blog"]').addEventListener('click', () => openShareModal(post.id, post.title, post.excerpt || ''));
         gridEl.appendChild(card);
       });
     }
@@ -706,7 +640,7 @@
         card.className = 'group rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm hover:shadow-xl hover:border-teal-500/40 transition duration-300 flex flex-col justify-between';
 
         const coverSrc = book.cover_url || 'assets/img/maryam-avatar.jpg';
-        const displayCat = book.category || 'General';
+        const displayCat = SiteHelpers.categoryLabel(book.category, 'Publication');
 
         card.innerHTML = `
           <div>
@@ -743,16 +677,18 @@
 
           <!-- Actions -->
           <div class="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 mt-2">
-            <button onclick="openReader('${book.id}', '${escapeAttr(book.view_url || book.pdf_url)}', '${escapeAttr(book.download_url || book.pdf_url)}', '${escapeAttr(book.title)}', '${escapeAttr(book.author)}')" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs tracking-wide shadow-sm transition">
+            <button data-action="read-book" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs tracking-wide shadow-sm transition">
               <i class="uil uil-book-reader text-sm"></i>
               <span>Read Online</span>
             </button>
-            <button onclick="promptDownload('${book.id}', '${escapeAttr(book.title)}')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm transition" title="Download PDF">
+            <button data-action="download-book" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm transition" title="Download PDF">
               <i class="uil uil-download-alt"></i>
             </button>
           </div>
         `;
 
+        card.querySelector('[data-action="read-book"]').addEventListener('click', () => openReader(book.id, book.view_url, book.download_url, book.title, book.author));
+        card.querySelector('[data-action="download-book"]').addEventListener('click', () => promptDownload(book.id, book.title));
         gridEl.appendChild(card);
       });
     }
@@ -842,13 +778,23 @@
     let currentReaderBookId = null;
     let currentReaderTitle = '';
 
+    function applyReaderZoom() {
+      if (!pdfIframe.dataset.documentUrl) return;
+      const url = new URL(pdfIframe.dataset.documentUrl, window.location.href);
+      const size = window.SiteAccessibility?.getFontSize() || 16;
+      url.hash = `zoom=${Math.round(size / 16 * 100)}`;
+      if (pdfIframe.src !== url.href) pdfIframe.src = url.href;
+      docNewtabBtn.href = url.href;
+    }
+    window.addEventListener('site:font-size-change', applyReaderZoom);
+
     function openReader(bookId, viewUrl, downloadUrl, title, author) {
       currentReaderBookId = bookId;
       currentReaderTitle = title || 'Document';
       docTitle.textContent = currentReaderTitle;
       docAuthor.textContent = author || 'Maryam Irekeola, PhD';
-      docNewtabBtn.href = viewUrl;
-      pdfIframe.src = viewUrl;
+      pdfIframe.dataset.documentUrl = viewUrl;
+      applyReaderZoom();
       pdfModal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -861,6 +807,7 @@
 
     function closeReader() {
       pdfModal.classList.add('hidden');
+      delete pdfIframe.dataset.documentUrl;
       pdfIframe.src = '';
       document.body.style.overflow = '';
     }
@@ -882,6 +829,7 @@
     const gateEmailInput = document.getElementById('gate-email');
     const gateSubmitBtn = document.getElementById('gate-submit-btn');
     const gateSuccessMsg = document.getElementById('gate-success-msg');
+    const gateError = document.getElementById('gate-error');
 
     function promptDownload(itemId, title, type = 'book') {
       gateBookIdInput.value = itemId;
@@ -891,6 +839,7 @@
         gateModalHeading.textContent = type === 'blog' ? 'Download Article PDF' : 'Download Publication';
       }
       gateSuccessMsg.classList.add('hidden');
+      gateError.classList.add('hidden');
       gateDownloadForm.classList.remove('hidden');
       gateModal.classList.remove('hidden');
       setTimeout(() => gateNameInput.focus(), 100);
@@ -905,57 +854,38 @@
       if (e.target === gateModal) closeGateModal();
     });
 
-    gateDownloadForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    gateDownloadForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (gateSubmitBtn.disabled) return;
       const itemId = gateBookIdInput.value;
       const itemType = gateItemTypeInput ? gateItemTypeInput.value : 'book';
       const name = gateNameInput.value.trim();
       const email = gateEmailInput.value.trim();
-
       if (!name || !email) return;
-
+      gateError.classList.add('hidden');
       gateSubmitBtn.disabled = true;
-      gateSubmitBtn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> <span>Verifying &amp; Preparing Download...</span>`;
-
-      const endpoint = itemType === 'blog' 
-        ? `/api/blogs/${itemId}/capture-download` 
+      gateSubmitBtn.textContent = 'Preparing PDF…';
+      const endpoint = itemType === 'blog'
+        ? `/api/blogs/${itemId}/capture-download`
         : `/api/books/${itemId}/capture-download`;
-
       try {
-        const res = await fetch(endpoint, {
+        const response = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, email }),
         });
-        const data = await res.json();
-        if (data.success && data.download_url) {
-          gateDownloadForm.classList.add('hidden');
-          gateSuccessMsg.classList.remove('hidden');
-
-          // Trigger download automatically
-          const a = document.createElement('a');
-          a.href = data.download_url;
-          a.download = '';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-
-          // Close modal after brief success message
-          setTimeout(() => {
-            closeGateModal();
-            gateDownloadForm.reset();
-            gateSubmitBtn.disabled = false;
-            gateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
-          }, 1800);
-        } else {
-          alert(data.error || 'Failed to process download.');
-          gateSubmitBtn.disabled = false;
-          gateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
-        }
-      } catch (err) {
-        alert('Network error connecting to server.');
+        const data = await response.json();
+        if (!response.ok || !data.success || !data.download_url) throw new Error(data.error || 'The download could not be prepared. Please try again.');
+        await SiteDownloads.download(data.download_url, gateDocTitle.textContent);
+        gateDownloadForm.classList.add('hidden');
+        gateSuccessMsg.classList.remove('hidden');
+        gateDownloadForm.reset();
+      } catch (error) {
+        gateError.textContent = error.message || 'The download failed. Please try again.';
+        gateError.classList.remove('hidden');
+      } finally {
         gateSubmitBtn.disabled = false;
-        gateSubmitBtn.innerHTML = `<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>`;
+        gateSubmitBtn.innerHTML = '<i class="uil uil-download-alt"></i> <span>Confirm &amp; Download PDF</span>';
       }
     });
 
@@ -963,7 +893,6 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeReader();
-        closeBlogModal();
         closeShareModal();
         closeGateModal();
       }
@@ -975,12 +904,6 @@
     function initRealtime() {
       try {
         const eventSource = new EventSource('/api/realtime/stream');
-        const pill = document.getElementById('realtime-status-pill');
-
-        eventSource.onopen = () => {
-          if (pill) pill.classList.remove('opacity-50');
-        };
-
         eventSource.onmessage = (event) => {
           try {
             const data = JSON.parse(event.data);
@@ -991,9 +914,6 @@
           } catch (e) {}
         };
 
-        eventSource.onerror = () => {
-          if (pill) pill.classList.add('opacity-50');
-        };
       } catch (err) {
         console.error('SSE initialization error:', err);
       }
@@ -1010,10 +930,7 @@
         .replace(/'/g, '&#39;');
     }
 
-    function escapeAttr(str) {
-      if (!str) return '';
-      return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    function escapeAttr(str) { return SiteHelpers.escapeHtml(str); }
 
     // Initial Execution
     document.addEventListener('DOMContentLoaded', () => {
