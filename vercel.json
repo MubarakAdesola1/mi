@@ -4,14 +4,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
-      "includeFiles": [
-        "index.html",
-        "blog.html",
-        "post.html",
-        "books.html",
-        "partials/**",
-        "admin/**"
-      ]
+      "includeFiles": "{index.html,blog.html,post.html,books.html,partials/**,admin/**}"
     }
   },
   "rewrites": [
