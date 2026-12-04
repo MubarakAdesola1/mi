@@ -84,7 +84,20 @@ RUN_SERVICE_CHECKS=1 npm run test:integration
 
 ## Deployment
 
-Deploy this application to a host that runs Node, with the frontend and API on the same origin. `render.yaml` provides a Render configuration with explicit deployment, build checks, a migration step, and readiness monitoring. Import it on Render and provide the required environment values. No hosting account or deployment is created by this repository change. GitHub Actions now validates the application; it no longer publishes the backend source as a static Pages site.
+Deploy this application to a host that runs Node, with the frontend and API on the same origin.
+
+### Vercel
+
+`vercel.json` and `api/index.js` configure the app for Vercel Serverless Functions while serving `public/assets` from Vercel's CDN via `npm run vercel-build`:
+
+1. Import the repository into Vercel and leave the Framework Preset as **Other** (configured by `vercel.json`).
+2. Add your production environment variables in Vercel Project Settings (`DATABASE_URL`, `JWT_SECRET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_BUCKET`, and optionally `PUBLIC_ORIGIN` if using a custom domain; `NODE_ENV=production` and `TRUST_PROXY=1` are handled on Vercel).
+3. Ensure your database is migrated (`npm run db:migrate`) and an admin user is provisioned (`npm run admin:provision`) against the target `DATABASE_URL`.
+4. Note Vercel Serverless platform limits: request and response payloads through Serverless Functions are capped at **4.5 MB** (keep uploaded/downloaded PDFs under that size unless using direct object-storage URLs), and in-memory SSE realtime streams (`/api/realtime/stream`) are per-instance rather than shared across serverless invocations.
+
+### Render / Other Node Hosts
+
+`render.yaml` provides a Render configuration with explicit deployment, build checks, a migration step, and readiness monitoring. Import it on Render and provide the required environment values. No hosting account or deployment is created by this repository change. GitHub Actions now validates the application; it no longer publishes the backend source as a static Pages site.
 
 For another Node host, run `npm ci`, `npm test`, `npm run build`, `npm run db:migrate`, and `npm start`. Set `NODE_ENV=production`, your `PUBLIC_ORIGIN`, and `PORT` as needed. Set `TRUST_PROXY=1` only when exactly one trusted reverse proxy sits in front of Express. Secure production cookies require HTTPS. `/api/live` is a process liveness check; `/api/health` returns HTTP 503 when required services are unavailable.
 

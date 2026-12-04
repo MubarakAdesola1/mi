@@ -15,7 +15,7 @@ function createApp({ db = require("./src/db"), storage = require("./src/storage"
   const app = express();
   const pdfCache = createPdfCache();
   app.disable("x-powered-by");
-  if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
+  if (process.env.TRUST_PROXY === "1" || (process.env.TRUST_PROXY !== "0" && process.env.VERCEL === "1")) app.set("trust proxy", 1);
   app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "SAMEORIGIN");
